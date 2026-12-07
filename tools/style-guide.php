@@ -420,8 +420,6 @@ function ucf_theme_style_guide_upsert() {
 		return 0;
 	}
 
-	update_post_meta( $id, '_wp_page_template', 'page-landing' );
-
 	if ( defined( 'WP_CLI' ) ) {
 		WP_CLI::success( 'Style guide: ' . get_permalink( $id ) );
 	}

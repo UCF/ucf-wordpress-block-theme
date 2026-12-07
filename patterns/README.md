@@ -71,5 +71,5 @@ component library"). Patterns here place those blocks; they never copy their CSS
 | `ucf-schematic`, `ucf-marker`                | Schematic figure, section marker | `_media.scss`                              |
 
 Page-level patterns (`page-*`, `post-*`) declare `Block Types: core/post-content`, so the
-editor offers them when a new page or post is created. The two page patterns expect the
-Landing template, which leaves the H1 to the content.
+editor offers them when a new page or post is created. The page template has no title, so a
+page's H1 comes from its content — the two page patterns supply one.

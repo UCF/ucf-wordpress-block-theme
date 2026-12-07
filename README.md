@@ -99,7 +99,7 @@ src/js/editor/         Editor glue — variation, formats, data-block previews, 
 src/js/frontend/       Progressive enhancements. Builds to build/frontend.js
 
 patterns/              Block patterns, flat. See patterns/README.md
-templates/             Block templates: index, page, page-landing, single, search and 404
+templates/             Block templates: index, page, single, search and 404
                        No header or footer part — the University Header is injected
                        by includes/university-header.php, and the footer is a plugin
 

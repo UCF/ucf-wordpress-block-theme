@@ -60,8 +60,8 @@ treatment in `_compositions.scss`. New roles: `muted`, `line-strong`, `indicator
 | Section header | Patterns, plain and split                                                                                             |
 
 **Prototype page.** `https://www.ucf.edu/academics/` was rebuilt on the local `ucf` site as
-the "Academics" page, using the Landing template (`templates/page-landing.html`, which leaves
-the H1 to the page's own hero). Its photos are imported attachments; the local PHP has no GD
+the "Academics" page, using the page template (`templates/page.html`, which leaves the H1 to
+the page's own hero; it was a separate Landing template until the two were merged). Its photos are imported attachments; the local PHP has no GD
 or Imagick, so they have no resized variants, only the originals.
 
 **Removed after review.** The anchor chip ("UCF is" / "At UCF" on gold before a headline)

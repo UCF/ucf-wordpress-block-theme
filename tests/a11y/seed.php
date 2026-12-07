@@ -239,11 +239,14 @@ function ucf_theme_a11y_insert( array $args ) {
  * @return array<int, array<string, mixed>> Manifest entries.
  */
 function ucf_theme_a11y_seed_routes() {
+	// WHY: both pages carry their own H1. `templates/page.html` has no title block — a page's
+	// H1 comes from its content (usually a hero) — so without one axe would flag the route.
 	$home = ucf_theme_a11y_insert(
 		array(
 			'post_title'   => 'University of Central Florida',
 			'post_name'    => 'a11y-home',
-			'post_content' => ucf_theme_a11y_body_content( 'the front page' ),
+			'post_content' => '<!-- wp:heading {"level":1} --><h1 class="wp-block-heading">University of Central Florida</h1><!-- /wp:heading -->'
+				. ucf_theme_a11y_body_content( 'the front page' ),
 		)
 	);
 
@@ -254,21 +257,10 @@ function ucf_theme_a11y_seed_routes() {
 		array(
 			'post_title'   => 'A page, for the page template',
 			'post_name'    => 'a11y-page',
-			'post_content' => ucf_theme_a11y_body_content( 'a page' ),
+			'post_content' => '<!-- wp:heading {"level":1} --><h1 class="wp-block-heading">A page</h1><!-- /wp:heading -->'
+				. ucf_theme_a11y_body_content( 'a page' ),
 		)
 	);
-
-	// WHY: a page per custom template too. A template the theme ships is a route a visitor can
-	// land on, and `page-landing` leaves the H1 to the content — which only a page shows.
-	$landing = ucf_theme_a11y_insert(
-		array(
-			'post_title'   => 'A page, for the landing template',
-			'post_name'    => 'a11y-landing',
-			'post_content' => '<!-- wp:heading {"level":1} --><h1 class="wp-block-heading">A landing page</h1><!-- /wp:heading -->'
-				. ucf_theme_a11y_body_content( 'a landing page' ),
-		)
-	);
-	update_post_meta( $landing, '_wp_page_template', 'page-landing' );
 
 	// WHY: two posts, not one. The blog index and search results are lists, and a list of one
 	// renders no separation between entries for axe to measure.
@@ -292,10 +284,6 @@ function ucf_theme_a11y_seed_routes() {
 		array(
 			'name' => 'page',
 			'path' => '/a11y-page/',
-		),
-		array(
-			'name' => 'page-landing',
-			'path' => '/a11y-landing/',
 		),
 		array(
 			'name' => 'single-post',

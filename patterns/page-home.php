@@ -3,7 +3,7 @@
  * Title: Homepage
  * Slug: ucf-wordpress-block-theme/page-home
  * Categories: ucf
- * Description: A college or unit homepage: a statement hero, four task links, sourced stats, stories, events and one gold call to action. Uses the Landing template.
+ * Description: A college or unit homepage: a statement hero, four task links, sourced stats, stories, events and one gold call to action. Supplies its own H1; the page template has no title.
  * Keywords: homepage, home, landing, page
  * Block Types: core/post-content
  * Post Types: page

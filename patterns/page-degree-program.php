@@ -3,7 +3,7 @@
  * Title: Degree program page
  * Slug: ucf-wordpress-block-theme/page-degree-program
  * Categories: ucf
- * Description: A whole degree program page: the answer first, question-shaped sections, a comparison and an FAQ. Uses the Landing template, so the page supplies its own H1.
+ * Description: A whole degree program page: the answer first, question-shaped sections, a comparison and an FAQ. Supplies its own H1; the page template has no title.
  * Keywords: degree, program, major, page
  * Block Types: core/post-content
  * Post Types: page

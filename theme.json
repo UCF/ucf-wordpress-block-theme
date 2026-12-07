@@ -585,12 +585,5 @@
 				}
 			}
 		}
-	},
-	"customTemplates": [
-		{
-			"name": "page-landing",
-			"title": "Landing",
-			"postTypes": [ "page" ]
-		}
-	]
+	}
 }
