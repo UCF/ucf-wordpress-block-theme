@@ -3,8 +3,8 @@
  * The University Header integration.
  *
  * Everything here is a contract with a host this theme does not control, and each one fails
- * silently when broken: the bar renders either way, just boxed at 940px instead of full
- * width, or in a spot nothing chose. That is the whole reason these are tested — a page
+ * silently when broken: the bar renders either way, just at a width or in a spot nothing
+ * chose. That is the whole reason these are tested — a page
  * capture cannot tell the two apart, and neither can a reviewer.
  *
  * @package ucf-wordpress-block-theme
@@ -32,14 +32,15 @@ final class UniversityHeaderTest extends TestCase {
 	}
 
 	/**
-	 * The query string is what selects the full-width build on the host *and* what that
-	 * build reads back out of its own src. Losing it is the silent failure.
+	 * The boxed (940px) build, chosen on purpose. Any option query string — `use-full-width`
+	 * above all — selects a different build on the host, so one creeping back in is the
+	 * silent failure.
 	 *
 	 * @return void
 	 */
-	public function test_src_requests_the_full_width_build_over_https() {
+	public function test_src_requests_the_boxed_build_over_https() {
 		$this->assertSame(
-			'https://universityheader.ucf.edu/bar/js/university-header.js?use-full-width=1',
+			'https://universityheader.ucf.edu/bar/js/university-header.js',
 			ucf_theme_university_header_src()
 		);
 	}
@@ -80,7 +81,7 @@ final class UniversityHeaderTest extends TestCase {
 		$this->assertSame(
 			array(
 				UCF_THEME_UNIVERSITY_HEADER_HANDLE,
-				'https://universityheader.ucf.edu/bar/js/university-header.js?use-full-width=1',
+				'https://universityheader.ucf.edu/bar/js/university-header.js',
 				array(),
 				null,
 				false,
