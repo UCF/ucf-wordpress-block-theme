@@ -169,6 +169,7 @@ The current topics:
 | `structured-data.php`   | One JSON-LD graph per page, from what the page rendered                            |
 | `people.php`            | Profile block                                                                      |
 | `university-header.php` | The UCF University Header script tag and placeholder                               |
+| `site-navigation.php`   | The site's name and menu across the top: menu locations and its block              |
 | `paste-artifacts.php`   | Word-processor characters normalized on save and on display                        |
 
 **No file may depend on another at include time.** Every one only defines functions and adds
@@ -341,5 +342,8 @@ Ported from the brand theme's structural half only. Deliberately absent, with no
     block, a block style, a pattern over core blocks, a block from the component library's
     plugins — or, where it renders data, a server-rendered block in the `includes/` file that
     owns the data.
--   **Data blocks.** The theme renders no data of its own. Events, degree lists and the degree
-    finder are the component library's blocks (ucf-events, ucf-degrees).
+-   **Data blocks.** The theme renders one piece of data, the site's own menu: the Site
+    Navigation block (`includes/site-navigation.php`), in the header part on every template. It is
+    site chrome, not page content, so it lives here and not in the component library. Events,
+    degree lists and the degree finder are the component library's blocks (ucf-events,
+    ucf-degrees).

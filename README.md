@@ -100,8 +100,9 @@ src/js/frontend/       Progressive enhancements. Builds to build/frontend.js
 
 patterns/              Block patterns, flat. See patterns/README.md
 templates/             Block templates: index, page, single, search and 404
-                       No header or footer part — the University Header is injected
-                       by includes/university-header.php, and the footer is a plugin
+parts/                 Template parts: header.html, the Site Navigation, on every template.
+                       The University Header above it is injected by
+                       includes/university-header.php; the footer is a plugin
 
 assets/fonts/          Self-hosted webfonts, declared as fontFace in theme.json
 assets/icons/          The UCF icon set, registered by includes/icons.php

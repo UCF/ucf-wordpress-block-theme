@@ -7,3 +7,4 @@
  * renders, every answer is still in the page and every link still goes somewhere.
  */
 import './external';
+import './site-navigation';

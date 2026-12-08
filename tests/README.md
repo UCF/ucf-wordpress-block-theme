@@ -86,6 +86,7 @@ on the wrong block type).
 | `IconsTest`            | That `ucf_theme_icons()` and `assets/icons/` still agree            |
 | `StructuredDataTest`   | The JSON-LD collector and its escaping                              |
 | `SetupTest`            | That the Brighter variation's class is the one the stylesheet reads |
+| `SiteNavigationTest`   | The site navigation's markup, its menu's links and the ones dropped |
 
 Two of these exist because the failure they guard is **silent**:
 
