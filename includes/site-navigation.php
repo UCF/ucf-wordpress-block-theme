@@ -57,7 +57,7 @@ function ucf_theme_site_navigation_is_current( $item ) {
  * The top-level links of the menu at a location, in order.
  *
  * @param string $location A menu location's slug.
- * @return array<int, array{label: string, href: string, current: bool}> Its links.
+ * @return array<int, array{label: string, href: string, current: bool, target: string, rel: string}> Its links.
  */
 function ucf_theme_site_navigation_links( $location ) {
 	$locations = get_nav_menu_locations();
@@ -75,6 +75,10 @@ function ucf_theme_site_navigation_links( $location ) {
 				'label'   => wp_strip_all_tags( $item->title ),
 				'href'    => (string) $item->url,
 				'current' => ucf_theme_site_navigation_is_current( $item ),
+				// FIX: the menu's "Open link in a new tab" and "Link Relationship (XFN)" were
+				// dropped here, so a new-tab item opened in the same tab.
+				'target'  => (string) ( $item->target ?? '' ),
+				'rel'     => (string) ( $item->xfn ?? '' ),
 			);
 		}
 	}
@@ -107,9 +111,9 @@ function ucf_theme_site_navigation_is_linkable( $href ) {
  * WHY the button is in the HTML, hidden: its text is translated here; the front-end script
  * (src/js/frontend/site-navigation.js) only shows it and wires it up.
  *
- * @param array<int, array{label: string, href: string, current?: bool}> $links The links, in order; the last is the call to action.
- * @param array{name: string, url: string}|null                          $site  The site's name and home, or null to leave it out.
- * @param string                                                         $id    The list's id, for the button's `aria-controls`.
+ * @param array<int, array{label: string, href: string, current?: bool, target?: string, rel?: string}> $links The links, in order; the last is the call to action.
+ * @param array{name: string, url: string}|null                                                         $site  The site's name and home, or null to leave it out.
+ * @param string                                                                                        $id    The list's id, for the button's `aria-controls`.
  * @return string The HTML, or '' with nothing to show.
  */
 function ucf_theme_site_navigation_markup( $links, $site, $id ) {
@@ -120,9 +124,21 @@ function ucf_theme_site_navigation_markup( $links, $site, $id ) {
 			continue;
 		}
 
+		$target = trim( $link['target'] ?? '' );
+		$rel    = trim( $link['rel'] ?? '' );
+
+		// UPSTREAM: core's menu walker (Walker_Nav_Menu) adds `noopener` to a new-tab item with
+		// no relationship of its own; matched so a menu reads the same under either.
+		if ( '_blank' === $target && '' === $rel ) {
+			$rel = 'noopener';
+		}
+
 		// A11Y: `aria-current` names the page being shown; the stylesheet gives it its tab.
 		$items .= '<li class="ucf-site-nav__item"><a class="ucf-site-nav__link" href="'
-			. esc_url( $link['href'] ) . '"' . ( empty( $link['current'] ) ? '' : ' aria-current="page"' ) . '>'
+			. esc_url( $link['href'] ) . '"'
+			. ( '' === $target ? '' : ' target="' . esc_attr( $target ) . '"' )
+			. ( '' === $rel ? '' : ' rel="' . esc_attr( $rel ) . '"' )
+			. ( empty( $link['current'] ) ? '' : ' aria-current="page"' ) . '>'
 			. esc_html( $link['label'] ) . '</a></li>';
 	}
 

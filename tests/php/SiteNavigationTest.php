@@ -103,6 +103,42 @@ final class SiteNavigationTest extends TestCase {
 	}
 
 	/**
+	 * A menu item set to open in a new tab still does, with its own relationship or core's
+	 * `noopener`; an item with neither gets neither attribute.
+	 *
+	 * @return void
+	 */
+	public function test_keeps_the_menu_items_target_and_rel() {
+		$html = ucf_theme_site_navigation_markup(
+			array(
+				array(
+					'label'  => 'Apply',
+					'href'   => 'https://apply.ucf.edu/',
+					'target' => '_blank',
+				),
+				array(
+					'label'  => 'Give',
+					'href'   => 'https://give.ucf.edu/',
+					'target' => '_blank',
+					'rel'    => 'external nofollow',
+				),
+				array(
+					'label'  => 'About',
+					'href'   => '/about/',
+					'target' => '',
+					'rel'    => '',
+				),
+			),
+			null,
+			'nav-1'
+		);
+
+		$this->assertStringContainsString( 'href="https://apply.ucf.edu/" target="_blank" rel="noopener">Apply', $html );
+		$this->assertStringContainsString( 'href="https://give.ucf.edu/" target="_blank" rel="external nofollow">Give', $html );
+		$this->assertStringContainsString( 'href="/about/">About', $html );
+	}
+
+	/**
 	 * A link with no text or an unsafe address is left out.
 	 *
 	 * @return void
@@ -171,6 +207,8 @@ final class SiteNavigationTest extends TestCase {
 						'menu_item_parent' => '0',
 						'type'             => 'post_type',
 						'object_id'        => '40',
+						'target'           => '',
+						'xfn'              => '',
 					),
 					(object) array(
 						'title'            => 'History',
@@ -183,6 +221,8 @@ final class SiteNavigationTest extends TestCase {
 						'menu_item_parent' => 0,
 						'type'             => 'custom',
 						'object_id'        => '40',
+						'target'           => '_blank',
+						'xfn'              => 'external',
 					),
 				)
 			);
@@ -193,11 +233,15 @@ final class SiteNavigationTest extends TestCase {
 					'label'   => 'About',
 					'href'    => '/about/',
 					'current' => true,
+					'target'  => '',
+					'rel'     => '',
 				),
 				array(
 					'label'   => 'Apply',
 					'href'    => '/apply/',
 					'current' => false,
+					'target'  => '_blank',
+					'rel'     => 'external',
 				),
 			),
 			ucf_theme_site_navigation_links( 'header-menu' )
