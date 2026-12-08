@@ -106,6 +106,7 @@ parts/                 Template parts: header.html, the Site Navigation, on ever
 
 assets/fonts/          Self-hosted webfonts, declared as fontFace in theme.json
 assets/icons/          The UCF icon set, registered by includes/icons.php
+assets/site-icon/      The fallback favicon, for a site with no Site Icon. See includes/site-icon.php
 styles/                Style variations: Brighter
 build/                 Compiled output. Committed; never hand-edited
 tests/php/             PHP unit suite. See tests/README.md

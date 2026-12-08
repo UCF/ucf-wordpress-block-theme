@@ -32,6 +32,7 @@ $ucf_theme_files = array(
 	'tables',             // Keyboard access to a table that scrolls sideways.
 	'university-header',  // The UCF University Header: its script tag and placeholder.
 	'site-navigation',    // The site's name and menu across the top: menu locations and its block.
+	'site-icon',          // The UCF site icon, for a site that has not set its own.
 	'paste-artifacts',    // Word-processor characters normalized on display.
 );
 

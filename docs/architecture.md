@@ -170,6 +170,7 @@ The current topics:
 | `people.php`            | Profile block                                                                      |
 | `university-header.php` | The UCF University Header script tag and placeholder                               |
 | `site-navigation.php`   | The site's name and menu across the top: menu locations and its block              |
+| `site-icon.php`         | The UCF site icon, for a site that has not set its own                             |
 | `paste-artifacts.php`   | Word-processor characters normalized on save and on display                        |
 
 **No file may depend on another at include time.** Every one only defines functions and adds

@@ -87,6 +87,7 @@ on the wrong block type).
 | `StructuredDataTest`   | The JSON-LD collector and its escaping                                                |
 | `SetupTest`            | That the Brighter variation's class is the one the stylesheet reads                   |
 | `SiteNavigationTest`   | The site navigation's markup, its menu's links, the ones dropped and the current page |
+| `SiteIconTest`         | That the fallback icon's sizes and files agree, and that a site's own icon wins       |
 
 Two of these exist because the failure they guard is **silent**:
 
