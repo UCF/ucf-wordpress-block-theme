@@ -305,6 +305,11 @@ $_shade-stops: ();
 		background-color: $_white;
 		color: $_black;
 	}
+
+	// A11Y: the shared gold outline is 1.83:1 on the white it turns on focus, under 3:1.
+	&:focus-visible {
+		outline-color: $_black;
+	}
 }
 
 // ── The phone menu ───────────────────────────────────────────────────────────
