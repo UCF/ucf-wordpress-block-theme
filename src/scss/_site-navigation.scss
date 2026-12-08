@@ -290,8 +290,13 @@ $_shade-stops: ();
 
 // SPEC: Athena's `.navbar-inverse .active > .nav-link`: the shown page's tab, white at 30%,
 // on hover too. The call to action below keeps its gold.
+// A11Y: that tint on black, at 93%: over a white image, 30% white alone left the label 3.33:1.
 .ucf-site-nav__link[aria-current="page"] {
-	background-color: color-mix(in srgb, #{$_white} 30%, transparent);
+	background-color: color-mix(
+		in srgb,
+		color-mix(in srgb, #{$_white} 30%, #{$_black}) 93%,
+		transparent
+	);
 }
 
 // SPEC: the theme's last link, the call to action: gold, inverting to white.
