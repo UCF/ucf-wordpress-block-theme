@@ -40,10 +40,24 @@ function ucf_theme_register_site_navigation_locations() {
 add_action( 'after_setup_theme', 'ucf_theme_register_site_navigation_locations' );
 
 /**
+ * Whether a menu item is the page being shown.
+ *
+ * WHY only a page or post item: an archive's queried ID is a term's, which can equal a page's.
+ *
+ * @param object $item A menu item, from wp_get_nav_menu_items().
+ * @return bool Whether it is current.
+ */
+function ucf_theme_site_navigation_is_current( $item ) {
+	return 'post_type' === ( $item->type ?? '' )
+		&& is_singular()
+		&& (int) ( $item->object_id ?? 0 ) === (int) get_queried_object_id();
+}
+
+/**
  * The top-level links of the menu at a location, in order.
  *
  * @param string $location A menu location's slug.
- * @return array<int, array{label: string, href: string}> Its links.
+ * @return array<int, array{label: string, href: string, current: bool}> Its links.
  */
 function ucf_theme_site_navigation_links( $location ) {
 	$locations = get_nav_menu_locations();
@@ -58,8 +72,9 @@ function ucf_theme_site_navigation_links( $location ) {
 		// SPEC: the old themes' menu shows one level (`depth` 1).
 		if ( 0 === (int) $item->menu_item_parent ) {
 			$links[] = array(
-				'label' => wp_strip_all_tags( $item->title ),
-				'href'  => (string) $item->url,
+				'label'   => wp_strip_all_tags( $item->title ),
+				'href'    => (string) $item->url,
+				'current' => ucf_theme_site_navigation_is_current( $item ),
 			);
 		}
 	}
@@ -92,9 +107,9 @@ function ucf_theme_site_navigation_is_linkable( $href ) {
  * WHY the button is in the HTML, hidden: its text is translated here; the front-end script
  * (src/js/frontend/site-navigation.js) only shows it and wires it up.
  *
- * @param array<int, array{label: string, href: string}> $links The links, in order; the last is the call to action.
- * @param array{name: string, url: string}|null          $site  The site's name and home, or null to leave it out.
- * @param string                                         $id    The list's id, for the button's `aria-controls`.
+ * @param array<int, array{label: string, href: string, current?: bool}> $links The links, in order; the last is the call to action.
+ * @param array{name: string, url: string}|null                          $site  The site's name and home, or null to leave it out.
+ * @param string                                                         $id    The list's id, for the button's `aria-controls`.
  * @return string The HTML, or '' with nothing to show.
  */
 function ucf_theme_site_navigation_markup( $links, $site, $id ) {
@@ -105,8 +120,10 @@ function ucf_theme_site_navigation_markup( $links, $site, $id ) {
 			continue;
 		}
 
+		// A11Y: `aria-current` names the page being shown; the stylesheet gives it its tab.
 		$items .= '<li class="ucf-site-nav__item"><a class="ucf-site-nav__link" href="'
-			. esc_url( $link['href'] ) . '">' . esc_html( $link['label'] ) . '</a></li>';
+			. esc_url( $link['href'] ) . '"' . ( empty( $link['current'] ) ? '' : ' aria-current="page"' ) . '>'
+			. esc_html( $link['label'] ) . '</a></li>';
 	}
 
 	if ( '' === $items && null === $site ) {

@@ -32,15 +32,14 @@ final class UniversityHeaderTest extends TestCase {
 	}
 
 	/**
-	 * The boxed (940px) build, chosen on purpose. Any option query string — `use-full-width`
-	 * above all — selects a different build on the host, so one creeping back in is the
-	 * silent failure.
+	 * The boxed build at 1140px from 1200px up, chosen on purpose. Each option query string
+	 * selects a different build on the host, so a changed or lost one is the silent failure.
 	 *
 	 * @return void
 	 */
-	public function test_src_requests_the_boxed_build_over_https() {
+	public function test_src_requests_the_1200_breakpoint_build_over_https() {
 		$this->assertSame(
-			'https://universityheader.ucf.edu/bar/js/university-header.js',
+			'https://universityheader.ucf.edu/bar/js/university-header.js?use-1200-breakpoint=1',
 			ucf_theme_university_header_src()
 		);
 	}
@@ -53,10 +52,10 @@ final class UniversityHeaderTest extends TestCase {
 	public function test_src_is_filterable() {
 		Filters\expectApplied( 'ucf_theme_university_header_src' )
 			->once()
-			->andReturn( 'https://universityheader.ucf.edu/bar/js/university-header.js?use-1200-breakpoint=1' );
+			->andReturn( 'https://universityheader.ucf.edu/bar/js/university-header.js?use-full-width=1' );
 
 		$this->assertSame(
-			'https://universityheader.ucf.edu/bar/js/university-header.js?use-1200-breakpoint=1',
+			'https://universityheader.ucf.edu/bar/js/university-header.js?use-full-width=1',
 			ucf_theme_university_header_src()
 		);
 	}
@@ -81,7 +80,7 @@ final class UniversityHeaderTest extends TestCase {
 		$this->assertSame(
 			array(
 				UCF_THEME_UNIVERSITY_HEADER_HANDLE,
-				'https://universityheader.ucf.edu/bar/js/university-header.js',
+				'https://universityheader.ucf.edu/bar/js/university-header.js?use-1200-breakpoint=1',
 				array(),
 				null,
 				false,

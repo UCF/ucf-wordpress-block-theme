@@ -17,6 +17,7 @@ use Brain\Monkey\Functions;
  * @covers ::ucf_theme_site_navigation_markup
  * @covers ::ucf_theme_site_navigation_is_linkable
  * @covers ::ucf_theme_site_navigation_links
+ * @covers ::ucf_theme_site_navigation_is_current
  * @covers ::ucf_theme_render_site_navigation
  */
 final class SiteNavigationTest extends TestCase {
@@ -76,6 +77,32 @@ final class SiteNavigationTest extends TestCase {
 	}
 
 	/**
+	 * The page being shown is marked, and only it.
+	 *
+	 * @return void
+	 */
+	public function test_marks_the_current_page() {
+		$html = ucf_theme_site_navigation_markup(
+			array(
+				array(
+					'label'   => 'About',
+					'href'    => '/about/',
+					'current' => true,
+				),
+				array(
+					'label' => 'Apply',
+					'href'  => '/apply/',
+				),
+			),
+			null,
+			'nav-1'
+		);
+
+		$this->assertStringContainsString( 'href="/about/" aria-current="page">About', $html );
+		$this->assertSame( 1, substr_count( $html, 'aria-current' ) );
+	}
+
+	/**
 	 * A link with no text or an unsafe address is left out.
 	 *
 	 * @return void
@@ -124,12 +151,15 @@ final class SiteNavigationTest extends TestCase {
 	}
 
 	/**
-	 * The menu at the location, top level only, in order; nothing at an empty location.
+	 * The menu at the location, top level only, in order, the shown page marked; nothing at
+	 * an empty location.
 	 *
 	 * @return void
 	 */
 	public function test_reads_the_top_level_of_the_location_menu() {
 		Functions\when( 'get_nav_menu_locations' )->justReturn( array( 'header-menu' => 7 ) );
+		Functions\when( 'is_singular' )->justReturn( true );
+		Functions\when( 'get_queried_object_id' )->justReturn( 40 );
 		Functions\expect( 'wp_get_nav_menu_items' )
 			->once()
 			->with( 7 )
@@ -139,6 +169,8 @@ final class SiteNavigationTest extends TestCase {
 						'title'            => '<b>About</b>',
 						'url'              => '/about/',
 						'menu_item_parent' => '0',
+						'type'             => 'post_type',
+						'object_id'        => '40',
 					),
 					(object) array(
 						'title'            => 'History',
@@ -149,6 +181,8 @@ final class SiteNavigationTest extends TestCase {
 						'title'            => 'Apply',
 						'url'              => '/apply/',
 						'menu_item_parent' => 0,
+						'type'             => 'custom',
+						'object_id'        => '40',
 					),
 				)
 			);
@@ -156,12 +190,14 @@ final class SiteNavigationTest extends TestCase {
 		$this->assertSame(
 			array(
 				array(
-					'label' => 'About',
-					'href'  => '/about/',
+					'label'   => 'About',
+					'href'    => '/about/',
+					'current' => true,
 				),
 				array(
-					'label' => 'Apply',
-					'href'  => '/apply/',
+					'label'   => 'Apply',
+					'href'    => '/apply/',
+					'current' => false,
 				),
 			),
 			ucf_theme_site_navigation_links( 'header-menu' )

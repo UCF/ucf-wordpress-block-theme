@@ -28,12 +28,11 @@ const UCF_THEME_UNIVERSITY_HEADER_HANDLE = 'ucf-university-header';
 /**
  * The URL of the header script, query string and all.
  *
- * WHY: no option query string — the bar renders boxed at 940px, the tighter of its two
- * widths, by choice. Full width is `?use-full-width=1`, and it cannot be moved out into a
- * setting: the host serves a *different build* of the script for that query string — the
- * default build has no full-width branch compiled into it at all — and that build then reads
- * the option back out of its own `src` at runtime. Wanting it back means putting the query
- * string on this URL, or through the filter below.
+ * WHY `?use-1200-breakpoint=1`: the bar is boxed, 1140px from 1200px up and 940px below,
+ * closer to the site navigation's wide width than the default's 940px. Widths cannot be a
+ * setting: the host serves a *different build* of the script for each option query string,
+ * and that build reads the option back out of its own `src` at runtime. To change widths,
+ * change this URL, or use the filter below.
  *
  * WHY: `https://`, not the protocol-relative `//` the published snippet still prints. That
  * form exists to serve http pages, which is not a case worth carrying.
@@ -51,7 +50,7 @@ function ucf_theme_university_header_src() {
 	 */
 	return apply_filters(
 		'ucf_theme_university_header_src',
-		'https://universityheader.ucf.edu/bar/js/university-header.js'
+		'https://universityheader.ucf.edu/bar/js/university-header.js?use-1200-breakpoint=1'
 	);
 }
 

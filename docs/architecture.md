@@ -278,9 +278,10 @@ Do not "clean these up".
 -   **Heading color is a role, not `styles.elements.heading.color`.** Core emits that as
     `:root :where(h1, …, h6)`, which matches the heading itself and always beats a color inherited
     from an ancestor — every heading in a Dark section would go black on black.
--   **The University Header is boxed (940px) on purpose, and full width cannot be a setting.**
-    `?use-full-width=1` makes the host serve a _different build_ of the script, and that build reads
-    the option back out of its own `src` at runtime. To change widths, change the URL.
+-   **The University Header is boxed, 1140px from 1200px up (`?use-1200-breakpoint=1`), and its
+    width cannot be a setting.** Each option query string makes the host serve a _different build_
+    of the script, and that build reads the option back out of its own `src` at runtime. To change
+    widths, change the URL.
 -   **The University Header's script tag id is matched on the handle, never on the `src`.** UCF's
     published snippet tests the src, which both mis-stamps other scripts from that host and stops
     working behind an asset proxy.

@@ -69,12 +69,20 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 
 // ── The bar ──────────────────────────────────────────────────────────────────
 
+// The bar's and the phone menu's bottom line: dark at the left, light at the right.
+$_edge: linear-gradient(
+	270deg,
+	color-mix(in srgb, #{$_white} 80%, #{$_black}),
+	color-mix(in srgb, #{$_white} 25%, #{$_black})
+);
+
 .ucf-site-nav {
-	// SPEC: Athena's `bg-inverse-t-3`, black at 75%, as it looked on the theme's white page.
-	background: color-mix(in srgb, #{$_black} 75%, #{$_white});
+	// WHY black, not Athena's 75% (`bg-inverse-t-3`): it matches the open phone menu.
+	background: $_black;
 	color: $_white;
 	display: flow-root;
-	// SPEC: the theme's `py-2`, then `py-lg-4` filled and `py-sm-4` over an image.
+	// SPEC: the theme's `py-2`, then, tighter than its `py-lg-4` filled and `py-sm-4` over an
+	// image, 1.1rem.
 	padding: 0.5rem $_inline;
 	position: relative;
 	// SPEC: `.navbar-custom`'s z-index 3: the open menu covers the page. WHY a stacking
@@ -84,7 +92,7 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 
 @media (min-width: 62rem) {
 	.ucf-site-nav {
-		padding-block: 1.5rem;
+		padding-block: 1.1rem;
 	}
 }
 
@@ -129,7 +137,7 @@ $_shade-stops: ();
 
 @media (min-width: 36rem) {
 	#{$_over-image} .ucf-site-nav {
-		padding-block: 1.5rem;
+		padding-block: 1.1rem;
 	}
 }
 
@@ -171,6 +179,12 @@ $_shade-stops: ();
 	.ucf-site-nav__item {
 		flex: 0 0 auto;
 	}
+}
+
+// WHY the line on the black bar only: over a photo the shade is the bar's edge.
+.ucf-site-nav:not(#{$_over-image} *) {
+	border-bottom: 1px solid;
+	border-image: $_edge 1;
 }
 
 // SPEC: its dark bar has no padding of its own; its name and links set its height.
@@ -260,6 +274,22 @@ $_shade-stops: ();
 	// A11Y: inset, so the bar's edge doesn't clip it.
 	outline: $focus-width solid $_gold;
 	outline-offset: calc(-1 * #{$focus-width});
+}
+
+// WHY a light tint on black: the hover's 90% black can't show on the black bar or the open
+// phone menu. Fainter than the shown page's tab, and never on it or the call to action.
+.ucf-site-nav:not(#{$_over-image} *),
+.ucf-site-nav[data-open] {
+	.ucf-site-nav__item:not(:last-child)
+		> .ucf-site-nav__link:not([aria-current]):is(:hover, :focus-visible) {
+		background-color: color-mix(in srgb, #{$_white} 15%, transparent);
+	}
+}
+
+// SPEC: Athena's `.navbar-inverse .active > .nav-link`: the shown page's tab, white at 30%,
+// on hover too. The call to action below keeps its gold.
+.ucf-site-nav__link[aria-current="page"] {
+	background-color: color-mix(in srgb, #{$_white} 30%, transparent);
 }
 
 // SPEC: the theme's last link, the call to action: gold, inverting to white.
@@ -356,12 +386,13 @@ $_shade-stops: ();
 		border-bottom: 1px solid color-mix(in srgb, #{$_white} 15%, #{$_black});
 	}
 
-	// WHY one above the first too: the links are closed in, top and bottom.
-	// WHY thicker and lighter: it closes the menu, so it reads as its edge.
+	// WHY lighter, fading right to left: it closes the menu, so it reads as its edge.
 	.ucf-site-nav[data-open] .ucf-site-nav__item:last-child {
-		border-bottom: 2px solid color-mix(in srgb, #{$_white} 45%, #{$_black});
+		border-bottom: 1px solid;
+		border-image: $_edge 1;
 	}
 
+	// WHY one above the first too: the links are closed in, top and bottom.
 	.ucf-site-nav[data-open] .ucf-site-nav__item:first-child {
 		border-top: 1px solid color-mix(in srgb, #{$_white} 15%, #{$_black});
 	}
