@@ -27,7 +27,9 @@ $_inline: max(
 // A page whose first block is a full-image Hero. WHY automatic: the old themes showed the
 // shade whenever a page had a header image; there is nothing for an editor to set.
 // SYNC: the Hero's classes, ucf-react-component-library components/content/hero/Hero.tsx.
-$_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[data-layout="full-image"]:first-child)';
+// FIX: the content must also open `main`. templates/single.html puts the page header and
+// featured image above it, and a post starting with a Hero laid the shade over its title.
+$_over-image: '.wp-site-blocks:has(> main > .wp-block-post-content:first-child > .ucf-c-hero[data-layout="full-image"]:first-child)';
 
 // ── The header ───────────────────────────────────────────────────────────────
 
