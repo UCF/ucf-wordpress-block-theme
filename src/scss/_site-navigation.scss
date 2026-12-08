@@ -10,6 +10,7 @@
 // WHY fixed colors, not a composition: the bar is dark on every page and every variation,
 // and over a photo it has to stay white.
 
+@use "sass:list";
 @use "sass:map";
 @use "variables" as *;
 
@@ -76,6 +77,9 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 	// SPEC: the theme's `py-2`, then `py-lg-4` filled and `py-sm-4` over an image.
 	padding: 0.5rem $_inline;
 	position: relative;
+	// SPEC: `.navbar-custom`'s z-index 3: the open menu covers the page. WHY a stacking
+	// context: the phone menu's panel sits under the name and button.
+	z-index: 3;
 }
 
 @media (min-width: 62rem) {
@@ -84,13 +88,43 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 	}
 }
 
-// SPEC: the theme's `header-gradient`, black at 50% fading out.
-#{$_over-image} .ucf-site-nav {
-	background: linear-gradient(
-		180deg,
-		color-mix(in srgb, #{$_black} 50%, transparent),
-		transparent
+// SPEC: the theme's `header-gradient`, black fading out, made darker.
+// A11Y: its 50% left about 25% behind the text, 3:1 on a light sky. At least 60% through
+// the text's row keeps white text above 4.5:1 on any photo, white included.
+// WHY a layer past the bar, eased over many stops: a fade that ends at the bar's edge shows one.
+$_shade: (
+	0%: 75%,
+	30%: 64%,
+	40%: 58%,
+	50%: 48%,
+	60%: 36%,
+	70%: 24%,
+	80%: 13%,
+	90%: 5%,
+	100%: 0%,
+);
+$_shade-stops: ();
+
+@each $at, $alpha in $_shade {
+	$_shade-stops: list.append(
+		$_shade-stops,
+		color-mix(in srgb, #{$_black} #{$alpha}, transparent) #{$at},
+		comma
 	);
+}
+
+#{$_over-image} .ucf-site-nav {
+	background: none;
+
+	&::before {
+		background: linear-gradient(180deg, $_shade-stops);
+		content: "";
+		height: calc(100% + 5rem);
+		inset: 0 0 auto;
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+	}
 }
 
 @media (min-width: 36rem) {
@@ -152,6 +186,8 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 	line-height: 1.2;
 	padding-block: 1rem;
 	text-decoration: none;
+	// SPEC: `.navbar-custom`'s `$nav-text-shadow`, on both bars. SYNC: the links'.
+	text-shadow: 0 1px 0 rgb(0 0 0 / 25%);
 
 	// SPEC: the theme's hover, the name at 80%.
 	&:hover {
@@ -185,6 +221,8 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 	line-height: 1.2;
 	padding: 1.5rem 0.5rem;
 	text-decoration: none;
+	// SPEC: `.navbar-custom`'s `$nav-text-shadow`, on both bars; the call to action has none.
+	text-shadow: 0 1px 0 rgb(0 0 0 / 25%);
 	text-transform: uppercase;
 	transition: background-color 0.2s ease-in-out;
 
@@ -194,12 +232,6 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 		background-color: color-mix(in srgb, #{$_black} 90%, transparent);
 		color: $_white;
 	}
-}
-
-// SPEC: `.navbar-custom .nav-link`'s shadow, so the name and links read over a photo.
-#{$_over-image} .ucf-site-nav__name,
-#{$_over-image} .ucf-site-nav__link {
-	text-shadow: 0 1px 0 rgb(0 0 0 / 25%);
 }
 
 // SPEC: its menu: at most 70% of the bar, 75% from Bootstrap's xl, `.8rem` between links.
@@ -252,7 +284,10 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 	.ucf-site-nav[data-enhanced] .ucf-site-nav__toggle {
 		align-items: center;
 		background: none;
-		border: 0;
+		// SPEC: the Section Nav's button: a 3px outline in its text color.
+		// SYNC: ucf-react-component-library components/content/section-nav/style.css.
+		border: 3px solid currentcolor;
+		border-radius: 0;
 		color: inherit;
 		cursor: pointer;
 		display: flex;
@@ -260,7 +295,19 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 		gap: 0.625rem;
 		line-height: 1;
 		margin-inline-start: auto;
-		padding: 0.5rem 0.75rem;
+		padding: calc(0.25rem - 2px) 0.75rem;
+		// SYNC: the menu's slide, 0.28s ease, src/js/frontend/site-navigation.js.
+		transition:
+			background-color 0.28s ease,
+			border-color 0.28s ease,
+			color 0.28s ease;
+	}
+
+	// WHY aria-expanded: the button fills on press, as the Section Nav's does.
+	.ucf-site-nav[data-enhanced] .ucf-site-nav__toggle[aria-expanded="true"] {
+		background: $_white;
+		border-color: $_white;
+		color: $_black;
 	}
 
 	.ucf-site-nav__toggle-text {
@@ -288,24 +335,63 @@ $_over-image: '.wp-site-blocks:has(> main .wp-block-post-content > .ucf-c-hero[d
 	}
 
 	// SPEC: the theme's open menu: a dark panel under the bar, links stacked.
+	// WHY from the bar's top, behind the name and button: one black shape, not two, so
+	// the bar and the menu can't differ. Solid, as a tint would show the bar's gray above
+	// and the page below. site-navigation.js measures the bar (`--site-nav-height`).
 	.ucf-site-nav[data-open] .ucf-site-nav__list {
-		background: color-mix(in srgb, #{$_black} 95%, transparent);
+		background: $_black;
 		display: block;
 		inset-inline: 0;
-		padding: 0.5rem $gutter;
+		// WHY no gap under the bar: the first link's line is the bar's edge, so the button
+		// has the bar's padding above and below it.
+		padding: var(--site-nav-height, 4rem) 0 0;
 		position: absolute;
-		top: 100%;
-		z-index: 1;
+		top: 0;
+		z-index: -1;
+	}
+
+	// SPEC: ucf.edu/brand's phone menu: a #262626 line under each link, edge to edge, and
+	// rows 46px with it. WHY a mix: #262626 is white at 15% on black.
+	.ucf-site-nav[data-open] .ucf-site-nav__item {
+		border-bottom: 1px solid color-mix(in srgb, #{$_white} 15%, #{$_black});
+	}
+
+	// WHY one above the first too: the links are closed in, top and bottom.
+	// WHY thicker and lighter: it closes the menu, so it reads as its edge.
+	.ucf-site-nav[data-open] .ucf-site-nav__item:last-child {
+		border-bottom: 2px solid color-mix(in srgb, #{$_white} 45%, #{$_black});
+	}
+
+	.ucf-site-nav[data-open] .ucf-site-nav__item:first-child {
+		border-top: 1px solid color-mix(in srgb, #{$_white} 15%, #{$_black});
 	}
 
 	.ucf-site-nav[data-open] .ucf-site-nav__link {
 		justify-content: start;
-		padding: 0.75rem 0;
+		// WHY a height: our caps are smaller than its text; this keeps its rows.
+		box-sizing: border-box;
+		min-height: 2.8125rem;
+		padding: 0.7rem $gutter;
 	}
 
+	// SPEC: the theme's button box (src/scss/_buttons.scss): 52px, full width inside the
+	// gutter, in line with the links.
 	.ucf-site-nav[data-open]
 		.ucf-site-nav__item:last-child
 		.ucf-site-nav__link {
-		padding-inline: 0.75rem;
+		// FIX: the 52px counts the padding, as a button's does; without it the link was 78px.
+		box-sizing: border-box;
+		justify-content: center;
+		// WHY 0.5rem of black above it and below it, inside its row, so its line closes the menu.
+		margin: 0.5rem $gutter;
+		min-height: $button-min-height;
+		padding: var(--wp--custom--button-padding-y)
+			var(--wp--custom--button-padding-x);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ucf-site-nav__toggle {
+		transition: none;
 	}
 }
