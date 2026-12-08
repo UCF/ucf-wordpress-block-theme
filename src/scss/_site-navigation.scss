@@ -306,9 +306,12 @@ $_shade-stops: ();
 		color: $_black;
 	}
 
-	// A11Y: the shared gold outline is 1.83:1 on the white it turns on focus, under 3:1.
+	// A11Y: a regular button's ring on black: gold, a black gap, then the button. Drawn
+	// inside, since this one fills the bar edge to edge; gold on the white alone is 1.83:1.
+	// The shadow sits under the shared outline and shows past it as the gap. Forced colors
+	// drop the shadow and keep the outline.
 	&:focus-visible {
-		outline-color: $_black;
+		box-shadow: inset 0 0 0 calc(#{$focus-width} + 2px) $_black;
 	}
 }
 
