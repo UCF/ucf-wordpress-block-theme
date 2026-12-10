@@ -1,0 +1,443 @@
+// ── Site navigation ──────────────────────────────────────────────────────────
+//
+// CONTEXT: the site's name and menu across the top, in the header part (parts/header.html);
+// its markup is includes/site-navigation.php's.
+//
+// SPEC: Main-Site-Theme's header nav (template-parts/layout/header/nav.php) and
+// UCF-WordPress-Theme's with its site name (template-parts/nav.php), on Athena. A dark bar,
+// or, over a page that opens with a full-image Hero, a shade over the image.
+//
+// WHY fixed colors, not a composition: the bar is dark on every page and every variation,
+// and over a photo it has to stay white.
+
+@use "sass:list";
+@use "sass:map";
+@use "variables" as *;
+
+$_black: map.get($color, "black");
+$_gold: map.get($color, "gold");
+$_white: map.get($color, "white");
+
+// WHY the Hero's copy width: the name and the links line up with the copy below them.
+$_inline: max(
+	#{$gutter},
+	calc((100% - var(--wp--style--global--wide-size)) / 2)
+);
+
+// A page whose first block is a full-image Hero. WHY automatic: the old themes showed the
+// shade whenever a page had a header image; there is nothing for an editor to set.
+// SYNC: the Hero's classes, ucf-react-component-library components/content/hero/Hero.tsx.
+// FIX: the content must also open `main`. templates/single.html puts the page header and
+// featured image above it, and a post starting with a Hero laid the shade over its title.
+$_over-image: '.wp-site-blocks:has(> main > .wp-block-post-content:first-child > .ucf-c-hero[data-layout="full-image"]:first-child)';
+
+// ── The header ───────────────────────────────────────────────────────────────
+
+// WHY: the page starts at the bar, as in the old themes, not a block gap below it.
+.wp-site-blocks > .ucf-site-header + * {
+	margin-block-start: 0;
+}
+
+#{$_over-image} {
+	position: relative;
+
+	> .ucf-site-header {
+		inset-inline: 0;
+		position: absolute;
+		top: 0;
+		z-index: 2;
+	}
+
+	// WHY half the bar on both sides: the copy stays centered in the whole image. The `max()`
+	// keeps it clear of the bar. site-navigation.js measures the bar; the fallback is one row.
+	// SYNC: the Hero's padding per Height, components/content/hero/style.css.
+	.wp-block-post-content > .ucf-c-hero:first-child {
+		--site-nav-hero-y: #{$section-y};
+
+		padding-block: max(
+			calc(var(--site-nav-height, 7rem) / 2 + var(--site-nav-hero-y)),
+			calc(var(--site-nav-height, 7rem) + #{map.get($space, "40")})
+		);
+
+		&[data-height="compact"] {
+			--site-nav-hero-y: #{map.get($space, "70")};
+		}
+
+		&[data-height="tall"] {
+			--site-nav-hero-y: #{map.get($space, "100")};
+		}
+	}
+}
+
+// ── The bar ──────────────────────────────────────────────────────────────────
+
+// The bar's and the phone menu's bottom line: dark at the left, light at the right.
+$_edge: linear-gradient(
+	270deg,
+	color-mix(in srgb, #{$_white} 80%, #{$_black}),
+	color-mix(in srgb, #{$_white} 25%, #{$_black})
+);
+
+.ucf-site-nav {
+	// WHY black, not Athena's 75% (`bg-inverse-t-3`): it matches the open phone menu.
+	background: $_black;
+	color: $_white;
+	display: flow-root;
+	// SPEC: the theme's `py-2`, then, tighter than its `py-lg-4` filled and `py-sm-4` over an
+	// image, 1.1rem.
+	padding: 0.5rem $_inline;
+	position: relative;
+	// SPEC: `.navbar-custom`'s z-index 3: the open menu covers the page. WHY a stacking
+	// context: the phone menu's panel sits under the name and button.
+	z-index: 3;
+}
+
+@media (min-width: 62rem) {
+	.ucf-site-nav {
+		padding-block: 1.1rem;
+	}
+}
+
+// SPEC: the theme's `header-gradient`, black fading out, made darker.
+// A11Y: its 50% left about 25% behind the text, 3:1 on a light sky. At least 60% through
+// the text's row keeps white text above 4.5:1 on any photo, white included.
+// WHY a layer past the bar, eased over many stops: a fade that ends at the bar's edge shows one.
+$_shade: (
+	0%: 75%,
+	30%: 64%,
+	40%: 58%,
+	50%: 48%,
+	60%: 36%,
+	70%: 24%,
+	80%: 13%,
+	90%: 5%,
+	100%: 0%,
+);
+$_shade-stops: ();
+
+@each $at, $alpha in $_shade {
+	$_shade-stops: list.append(
+		$_shade-stops,
+		color-mix(in srgb, #{$_black} #{$alpha}, transparent) #{$at},
+		comma
+	);
+}
+
+#{$_over-image} .ucf-site-nav {
+	background: none;
+
+	&::before {
+		background: linear-gradient(180deg, $_shade-stops);
+		content: "";
+		height: calc(100% + 5rem);
+		inset: 0 0 auto;
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+	}
+}
+
+@media (min-width: 36rem) {
+	#{$_over-image} .ucf-site-nav {
+		padding-block: 1.1rem;
+	}
+}
+
+// SPEC: `nav-fill`: the links share the row.
+.ucf-site-nav__list {
+	display: flex;
+	flex-wrap: wrap;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ucf-site-nav__item {
+	display: flex;
+	flex: 1 1 auto;
+	margin: 0;
+	text-align: center;
+}
+
+// The phone menu's button: shown on narrow screens only, below.
+.ucf-site-nav__toggle {
+	display: none;
+}
+
+// ── With the site name ───────────────────────────────────────────────────────
+
+// SPEC: UCF-WordPress-Theme's nav: the name at the left, the menu at the right (`ml-md-auto`).
+.ucf-site-nav:has(.ucf-site-nav__name) {
+	align-items: center;
+	// SPEC: the brand's margin, 1rem, then 2rem from Bootstrap's sm.
+	column-gap: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+
+	.ucf-site-nav__list {
+		margin-inline-start: auto;
+	}
+
+	.ucf-site-nav__item {
+		flex: 0 0 auto;
+	}
+}
+
+// WHY the line on the black bar only: over a photo the shade is the bar's edge.
+.ucf-site-nav:not(#{$_over-image} *) {
+	border-bottom: 1px solid;
+	border-image: $_edge 1;
+}
+
+// SPEC: its dark bar has no padding of its own; its name and links set its height.
+.ucf-site-nav:not(#{$_over-image} *):has(.ucf-site-nav__name) {
+	padding-block: 0;
+}
+
+// SPEC: the theme's `.navbar-brand`: 1rem bold, 1.25rem from Bootstrap's sm.
+.ucf-site-nav__name {
+	color: inherit;
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.2;
+	padding-block: 1rem;
+	text-decoration: none;
+	// SPEC: `.navbar-custom`'s `$nav-text-shadow`, on both bars. SYNC: the links'.
+	text-shadow: 0 1px 0 rgb(0 0 0 / 25%);
+
+	// SPEC: the theme's hover, the name at 80%.
+	&:hover {
+		color: inherit;
+		opacity: 0.8;
+	}
+}
+
+@media (min-width: 36rem) {
+	.ucf-site-nav:has(.ucf-site-nav__name) {
+		column-gap: 2rem;
+	}
+
+	.ucf-site-nav__name {
+		font-size: 1.25rem;
+	}
+}
+
+// ── Links ────────────────────────────────────────────────────────────────────
+
+// SPEC: Athena's `.navbar-nav .nav-link` at lg.
+.ucf-site-nav__link {
+	align-items: center;
+	color: inherit;
+	display: flex;
+	flex: 1;
+	font-size: 0.75rem;
+	font-weight: 700;
+	justify-content: center;
+	letter-spacing: 0.1em;
+	line-height: 1.2;
+	padding: 1.5rem 0.5rem;
+	text-decoration: none;
+	// SPEC: `.navbar-custom`'s `$nav-text-shadow`, on both bars; the call to action has none.
+	text-shadow: 0 1px 0 rgb(0 0 0 / 25%);
+	text-transform: uppercase;
+	transition: background-color 0.2s ease-in-out;
+
+	// SPEC: the theme's hover, black at 90% under white.
+	&:hover,
+	&:focus-visible {
+		background-color: color-mix(in srgb, #{$_black} 90%, transparent);
+		color: $_white;
+	}
+}
+
+// SPEC: its menu: at most 70% of the bar, 75% from Bootstrap's xl, `.8rem` between links.
+@media (min-width: 62rem) {
+	.ucf-site-nav:has(.ucf-site-nav__name) {
+		.ucf-site-nav__list {
+			justify-content: flex-end;
+			max-width: 70%;
+		}
+
+		.ucf-site-nav__link {
+			padding-inline: 0.8rem;
+		}
+	}
+}
+
+@media (min-width: 75rem) {
+	.ucf-site-nav:has(.ucf-site-nav__name) .ucf-site-nav__list {
+		max-width: 75%;
+	}
+}
+
+.ucf-site-nav__name:focus-visible,
+.ucf-site-nav__link:focus-visible,
+.ucf-site-nav__toggle:focus-visible {
+	// A11Y: inset, so the bar's edge doesn't clip it.
+	outline: $focus-width solid $_gold;
+	outline-offset: calc(-1 * #{$focus-width});
+}
+
+// WHY a light tint on black: the hover's 90% black can't show on the black bar or the open
+// phone menu. Fainter than the shown page's tab, and never on it or the call to action.
+.ucf-site-nav:not(#{$_over-image} *),
+.ucf-site-nav[data-open] {
+	.ucf-site-nav__item:not(:last-child)
+		> .ucf-site-nav__link:not([aria-current]):is(:hover, :focus-visible) {
+		background-color: color-mix(in srgb, #{$_white} 15%, transparent);
+	}
+}
+
+// SPEC: Athena's `.navbar-inverse .active > .nav-link`: the shown page's tab, white at 30%,
+// on hover too. The call to action below keeps its gold.
+// A11Y: that tint on black, at 93%: over a white image, 30% white alone left the label 3.33:1.
+.ucf-site-nav__link[aria-current="page"] {
+	background-color: color-mix(
+		in srgb,
+		color-mix(in srgb, #{$_white} 30%, #{$_black}) 93%,
+		transparent
+	);
+}
+
+// SPEC: the theme's last link, the call to action: gold, inverting to white.
+.ucf-site-nav__item:last-child .ucf-site-nav__link {
+	background-color: $_gold;
+	color: $_black;
+	text-shadow: none;
+
+	&:hover,
+	&:focus-visible {
+		background-color: $_white;
+		color: $_black;
+	}
+
+	// A11Y: a regular button's ring on black: gold, a black gap, then the button. Drawn
+	// inside, since this one fills the bar edge to edge; gold on the white alone is 1.83:1.
+	// The shadow sits under the shared outline and shows past it as the gap. Forced colors
+	// drop the shadow and keep the outline.
+	&:focus-visible {
+		box-shadow: inset 0 0 0 calc(#{$focus-width} + 2px) $_black;
+	}
+}
+
+// ── The phone menu ───────────────────────────────────────────────────────────
+
+// SPEC: Bootstrap's lg breakpoint, where the old themes' nav collapsed. WHY only once
+// site-navigation.js has run (`data-enhanced`): without it the links wrap, and still work.
+@media (max-width: 991.98px) {
+	// SPEC: Athena's `.navbar-toggler`.
+	.ucf-site-nav[data-enhanced] .ucf-site-nav__toggle {
+		align-items: center;
+		background: none;
+		// SPEC: the Section Nav's button: a 3px outline in its text color.
+		// SYNC: ucf-react-component-library components/content/section-nav/style.css.
+		border: 3px solid currentcolor;
+		border-radius: 0;
+		color: inherit;
+		cursor: pointer;
+		display: flex;
+		font: inherit;
+		gap: 0.625rem;
+		line-height: 1;
+		margin-inline-start: auto;
+		padding: calc(0.25rem - 2px) 0.75rem;
+		// SYNC: the menu's slide, 0.28s ease, src/js/frontend/site-navigation.js.
+		transition:
+			background-color 0.28s ease,
+			border-color 0.28s ease,
+			color 0.28s ease;
+	}
+
+	// WHY aria-expanded: the button fills on press, as the Section Nav's does.
+	.ucf-site-nav[data-enhanced] .ucf-site-nav__toggle[aria-expanded="true"] {
+		background: $_white;
+		border-color: $_white;
+		color: $_black;
+	}
+
+	.ucf-site-nav__toggle-text {
+		font-size: 0.65rem;
+		font-weight: 700;
+		text-transform: uppercase;
+	}
+
+	// SPEC: UCF icon `menu`. WHY a mask: it takes the button's color.
+	.ucf-site-nav__toggle-icon {
+		background-color: currentcolor;
+		height: 2rem;
+		mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 448 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 64H448V128H0ZM0 224H448V288H0ZM0 384H448V448H0Z'/%3E%3C/svg%3E")
+			center / auto 1.5rem no-repeat;
+		width: 1.3125rem;
+	}
+
+	.ucf-site-nav[data-enhanced] .ucf-site-nav__list {
+		display: none;
+	}
+
+	// SPEC: the theme's `flex-nowrap`: the name and the button share a row; a long name wraps.
+	.ucf-site-nav[data-enhanced]:has(.ucf-site-nav__name) {
+		flex-wrap: nowrap;
+	}
+
+	// SPEC: the theme's open menu: a dark panel under the bar, links stacked.
+	// WHY from the bar's top, behind the name and button: one black shape, not two, so
+	// the bar and the menu can't differ. Solid, as a tint would show the bar's gray above
+	// and the page below. site-navigation.js measures the bar (`--site-nav-height`).
+	.ucf-site-nav[data-open] .ucf-site-nav__list {
+		background: $_black;
+		display: block;
+		inset-inline: 0;
+		// WHY no gap under the bar: the first link's line is the bar's edge, so the button
+		// has the bar's padding above and below it.
+		padding: var(--site-nav-height, 4rem) 0 0;
+		position: absolute;
+		top: 0;
+		z-index: -1;
+	}
+
+	// SPEC: ucf.edu/brand's phone menu: a #262626 line under each link, edge to edge, and
+	// rows 46px with it. WHY a mix: #262626 is white at 15% on black.
+	.ucf-site-nav[data-open] .ucf-site-nav__item {
+		border-bottom: 1px solid color-mix(in srgb, #{$_white} 15%, #{$_black});
+	}
+
+	// WHY lighter, fading right to left: it closes the menu, so it reads as its edge.
+	.ucf-site-nav[data-open] .ucf-site-nav__item:last-child {
+		border-bottom: 1px solid;
+		border-image: $_edge 1;
+	}
+
+	// WHY one above the first too: the links are closed in, top and bottom.
+	.ucf-site-nav[data-open] .ucf-site-nav__item:first-child {
+		border-top: 1px solid color-mix(in srgb, #{$_white} 15%, #{$_black});
+	}
+
+	.ucf-site-nav[data-open] .ucf-site-nav__link {
+		justify-content: start;
+		// WHY a height: our caps are smaller than its text; this keeps its rows.
+		box-sizing: border-box;
+		min-height: 2.8125rem;
+		padding: 0.7rem $gutter;
+	}
+
+	// SPEC: the theme's button box (src/scss/_buttons.scss): 52px, full width inside the
+	// gutter, in line with the links.
+	.ucf-site-nav[data-open]
+		.ucf-site-nav__item:last-child
+		.ucf-site-nav__link {
+		// FIX: the 52px counts the padding, as a button's does; without it the link was 78px.
+		box-sizing: border-box;
+		justify-content: center;
+		// WHY 0.5rem of black above it and below it, inside its row, so its line closes the menu.
+		margin: 0.5rem $gutter;
+		min-height: $button-min-height;
+		padding: var(--wp--custom--button-padding-y)
+			var(--wp--custom--button-padding-x);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ucf-site-nav__toggle {
+		transition: none;
+	}
+}

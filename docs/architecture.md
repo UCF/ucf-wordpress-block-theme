@@ -169,6 +169,8 @@ The current topics:
 | `structured-data.php`   | One JSON-LD graph per page, from what the page rendered                            |
 | `people.php`            | Profile block                                                                      |
 | `university-header.php` | The UCF University Header script tag and placeholder                               |
+| `site-navigation.php`   | The site's name and menu across the top: menu locations and its block              |
+| `site-icon.php`         | The UCF site icon, for a site that has not set its own                             |
 | `paste-artifacts.php`   | Word-processor characters normalized on save and on display                        |
 
 **No file may depend on another at include time.** Every one only defines functions and adds
@@ -277,9 +279,10 @@ Do not "clean these up".
 -   **Heading color is a role, not `styles.elements.heading.color`.** Core emits that as
     `:root :where(h1, …, h6)`, which matches the heading itself and always beats a color inherited
     from an ancestor — every heading in a Dark section would go black on black.
--   **The University Header's `?use-full-width=1` cannot move into a setting.** The host serves a
-    _different build_ of the script for that query string, and that build reads the option back out
-    of its own `src` at runtime.
+-   **The University Header is boxed, 1140px from 1200px up (`?use-1200-breakpoint=1`), and its
+    width cannot be a setting.** Each option query string makes the host serve a _different build_
+    of the script, and that build reads the option back out of its own `src` at runtime. To change
+    widths, change the URL.
 -   **The University Header's script tag id is matched on the handle, never on the `src`.** UCF's
     published snippet tests the src, which both mis-stamps other scripts from that host and stops
     working behind an asset proxy.
@@ -341,5 +344,8 @@ Ported from the brand theme's structural half only. Deliberately absent, with no
     block, a block style, a pattern over core blocks, a block from the component library's
     plugins — or, where it renders data, a server-rendered block in the `includes/` file that
     owns the data.
--   **Data blocks.** The theme renders no data of its own. Events, degree lists and the degree
-    finder are the component library's blocks (ucf-events, ucf-degrees).
+-   **Data blocks.** The theme renders one piece of data, the site's own menu: the Site
+    Navigation block (`includes/site-navigation.php`), in the header part on every template. It is
+    site chrome, not page content, so it lives here and not in the component library. Events,
+    degree lists and the degree finder are the component library's blocks (ucf-events,
+    ucf-degrees).

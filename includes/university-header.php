@@ -28,11 +28,11 @@ const UCF_THEME_UNIVERSITY_HEADER_HANDLE = 'ucf-university-header';
 /**
  * The URL of the header script, query string and all.
  *
- * WHY: `?use-full-width=1` is load-bearing twice over and cannot be moved out into a
- * setting. The host serves a *different build* of the script for that query string — the
- * default build has no full-width branch compiled into it at all — and that build then reads
- * the option back out of its own `src` at runtime. Lose the query string either side of that
- * and the bar silently renders boxed at 940px instead.
+ * WHY `?use-1200-breakpoint=1`: the bar is boxed, 1140px from 1200px up and 940px below,
+ * closer to the site navigation's wide width than the default's 940px. Widths cannot be a
+ * setting: the host serves a *different build* of the script for each option query string,
+ * and that build reads the option back out of its own `src` at runtime. To change widths,
+ * change this URL, or use the filter below.
  *
  * WHY: `https://`, not the protocol-relative `//` the published snippet still prints. That
  * form exists to serve http pages, which is not a case worth carrying.
@@ -43,14 +43,14 @@ function ucf_theme_university_header_src() {
 	/**
 	 * Filters the University Header script URL.
 	 *
-	 * The seam for the other documented options — `use-1200-breakpoint`,
+	 * The seam for the documented options — `use-full-width`, `use-1200-breakpoint`,
 	 * `use-bootstrap-overrides` — without editing the theme.
 	 *
 	 * @param string $src Absolute URL, including its option query string.
 	 */
 	return apply_filters(
 		'ucf_theme_university_header_src',
-		'https://universityheader.ucf.edu/bar/js/university-header.js?use-full-width=1'
+		'https://universityheader.ucf.edu/bar/js/university-header.js?use-1200-breakpoint=1'
 	);
 }
 
@@ -85,8 +85,8 @@ add_action( 'wp_enqueue_scripts', 'ucf_theme_enqueue_university_header' );
  *
  * UPSTREAM: the script reads its options back out of `document.getElementById(
  * 'ucfhb-script' ).getAttribute( 'src' )`. Without the id it finds nothing, falls through to
- * its defaults, and `use-full-width` is ignored — with no error anywhere, on a bar that
- * still renders.
+ * its defaults, and any option passed through the src filter is ignored — with no error
+ * anywhere, on a bar that still renders.
  *
  * FIX: matched on the handle, never on `$src`. UCF's published snippet tests the src for
  * `universityheader.ucf.edu`, which is wrong in both directions: it also stamps this id onto
