@@ -10,6 +10,23 @@
 const PHONE = window.matchMedia( '(max-width: 991.98px)' );
 const MOTION = window.matchMedia( '(prefers-reduced-motion: no-preference)' );
 
+// The attributes a parent link loses when it becomes its dropdown's button: what a link
+// means and a button can't. WHY `aria-current` too: on a button it would call the toggle
+// the current page; the item's `current-menu-item` class keeps its tab instead.
+// WHY `role`: a button's own role must stand.
+const LINK_ONLY = new Set( [
+	'href',
+	'target',
+	'rel',
+	'download',
+	'hreflang',
+	'ping',
+	'referrerpolicy',
+	'type',
+	'role',
+	'aria-current',
+] );
+
 /**
  * Turn each top-level link that has a dropdown into the dropdown's button.
  *
@@ -35,10 +52,19 @@ function enhanceDropdowns( nav, list ) {
 		}
 
 		const button = document.createElement( 'button' );
+		// FIX: only the class and text were kept, so whatever a `nav_menu_link_attributes`
+		// filter added to a parent (aria-label, title, data-*, an id) was dropped, and markup a
+		// title filter put in the label was flattened. Every attribute but a link's own comes
+		// across, and the label's nodes move, not its text (PR review).
+		[ ...link.attributes ]
+			.filter( ( { name } ) => ! LINK_ONLY.has( name ) )
+			.forEach( ( { name, value } ) =>
+				button.setAttribute( name, value )
+			);
 		button.type = 'button';
 		// WHY the link's classes: a filter's class stays, and the bar styles it as a link.
-		button.className = `${ link.className } ucf-site-nav__parent`;
-		button.textContent = link.textContent;
+		button.classList.add( 'ucf-site-nav__parent' );
+		button.append( ...link.childNodes );
 		submenu.id ||= `${ list.id }-sub-${ index + 1 }`;
 		button.setAttribute( 'aria-controls', submenu.id );
 		button.setAttribute( 'aria-expanded', 'false' );
