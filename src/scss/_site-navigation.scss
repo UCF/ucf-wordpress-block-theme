@@ -155,7 +155,11 @@ $_shade-stops: ();
 .ucf-site-nav__item {
 	display: flex;
 	flex: 1 1 auto;
+	// WHY wrap: an open dropdown takes its own row in the phone menu.
+	flex-wrap: wrap;
 	margin: 0;
+	// WHY: the bar's dropdown is placed under its item.
+	position: relative;
 	text-align: center;
 }
 
@@ -243,8 +247,11 @@ $_shade-stops: ();
 	transition: background-color 0.2s ease-in-out;
 
 	// SPEC: the theme's hover, black at 90% under white.
+	// WHY an open dropdown's button too: it stays lit while its dropdown is open, not only
+	// while the pointer is on it.
 	&:hover,
-	&:focus-visible {
+	&:focus-visible,
+	&[aria-expanded="true"] {
 		background-color: color-mix(in srgb, #{$_black} 90%, transparent);
 		color: $_white;
 	}
@@ -279,11 +286,20 @@ $_shade-stops: ();
 }
 
 // WHY a light tint on black: the hover's 90% black can't show on the black bar or the open
-// phone menu. Fainter than the shown page's tab, and never on it or the call to action.
+// phone menu. Fainter than the shown page's tab, and never on it, its section's parent or
+// the call to action.
 .ucf-site-nav:not(#{$_over-image} *),
 .ucf-site-nav[data-open] {
-	.ucf-site-nav__item:not(:last-child)
-		> .ucf-site-nav__link:not([aria-current]):is(:hover, :focus-visible) {
+	.ucf-site-nav__item:not(
+			.is-cta,
+			.current-menu-parent,
+			.current-menu-ancestor
+		)
+		> .ucf-site-nav__link:not([aria-current]):is(
+			:hover,
+			:focus-visible,
+			[aria-expanded="true"]
+		) {
 		background-color: color-mix(in srgb, #{$_white} 15%, transparent);
 	}
 }
@@ -291,7 +307,11 @@ $_shade-stops: ();
 // SPEC: Athena's `.navbar-inverse .active > .nav-link`: the shown page's tab, white at 30%,
 // on hover too. The call to action below keeps its gold.
 // A11Y: that tint on black, at 93%: over a white image, 30% white alone left the label 3.33:1.
-.ucf-site-nav__link[aria-current="page"] {
+// WHY its parent too (core's `current-menu-parent`, or `-ancestor`): with the shown page
+// inside a dropdown, the bar still says which section you are in.
+.ucf-site-nav__link[aria-current="page"],
+.ucf-site-nav__item:is(.current-menu-parent, .current-menu-ancestor)
+	> .ucf-site-nav__link {
 	background-color: color-mix(
 		in srgb,
 		color-mix(in srgb, #{$_white} 30%, #{$_black}) 93%,
@@ -299,8 +319,10 @@ $_shade-stops: ();
 	);
 }
 
-// SPEC: the theme's last link, the call to action: gold, inverting to white.
-.ucf-site-nav__item:last-child .ucf-site-nav__link {
+// SPEC: the old themes' last link, the call to action: gold, inverting to white.
+// WHY opt-in: it is the link whose menu item has the CSS class `is-cta`
+// (includes/site-navigation.php). It was every menu's last link, and no site could turn it off.
+.ucf-site-nav__item.is-cta > .ucf-site-nav__link {
 	background-color: $_gold;
 	color: $_black;
 	text-shadow: none;
@@ -317,6 +339,116 @@ $_shade-stops: ();
 	// drop the shadow and keep the outline.
 	&:focus-visible {
 		box-shadow: inset 0 0 0 calc(#{$focus-width} + 2px) $_black;
+	}
+}
+
+// ── Dropdowns ────────────────────────────────────────────────────────────────
+
+// A parent link, once site-navigation.js makes it its dropdown's button: the link's look.
+.ucf-site-nav__parent {
+	background: none;
+	border: 0;
+	border-radius: 0;
+	cursor: pointer;
+	font-family: inherit;
+	margin: 0;
+	// WHY: its open line (below) is placed against it.
+	position: relative;
+
+	// SPEC: Bootstrap's `.dropdown-toggle::after` caret.
+	&::after {
+		border-inline: 0.3em solid transparent;
+		border-top: 0.3em solid;
+		content: "";
+		margin-inline-start: 0.4em;
+	}
+
+	// WHY: it points up while its dropdown is open.
+	&[aria-expanded="true"]::after {
+		rotate: 180deg;
+	}
+
+	// SYNC: the bar's own bottom line, `$_edge` (above): it parts the open button from its
+	// dropdown. WHY a layer inside the button, not a border: the button
+	// keeps its height, so the bar and the links beside it don't move.
+	&[aria-expanded="true"]::before {
+		background: $_edge;
+		content: "";
+		height: 1px;
+		inset: auto 0 0;
+		pointer-events: none;
+		position: absolute;
+	}
+}
+
+// WHY closed until site-navigation.js opens one: with the script blocked, the parent is a
+// link to its own page and there is nothing to open the dropdown with.
+.ucf-site-nav__submenu {
+	display: none;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+// WHY black: the bar's own black, under the open button's gray, whose line parts the two.
+$_dropdown: $_black;
+
+.ucf-site-nav__item[data-open] > .ucf-site-nav__submenu {
+	background: $_dropdown;
+	display: block;
+}
+
+.ucf-site-nav__subitem {
+	margin: 0;
+}
+
+// SPEC: Bootstrap's `.dropdown-item`.
+.ucf-site-nav__sublink {
+	color: $_white;
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding: 0.5rem 1.5rem;
+	text-align: start;
+	text-decoration: none;
+
+	&:hover,
+	&:focus-visible {
+		background-color: color-mix(in srgb, #{$_white} 15%, transparent);
+		color: $_white;
+	}
+
+	&:focus-visible {
+		// A11Y: inset, as on the bar, so the dropdown's edge doesn't clip it.
+		outline: $focus-width solid $_gold;
+		outline-offset: calc(-1 * #{$focus-width});
+	}
+
+	// SYNC: the shown page's tab on the bar, above: white at 30% over the dropdown.
+	&[aria-current="page"] {
+		background-color: color-mix(in srgb, #{$_white} 30%, #{$_dropdown});
+	}
+}
+
+// Under its link, exactly as wide as it. WHY not the old themes' `.dropdown-menu-end` (at
+// least 10rem, against the link's right edge): one column with its button reads as one
+// control. A long label wraps instead.
+@media (min-width: 62rem) {
+	.ucf-site-nav__submenu {
+		// SPEC: the University Header's own bottom line: 3px of solid gold.
+		// SYNC: its `.bar` (universityheader.ucf.edu), measured 3px.
+		border-bottom: 3px solid $_gold;
+		inset-inline: 0;
+		padding-block: 0.5rem;
+		position: absolute;
+		top: 100%;
+		// WHY above the page, as the open phone menu is.
+		z-index: 1;
+	}
+
+	// SYNC: the bar's links' 0.8rem, so the labels line up under their button's.
+	.ucf-site-nav__sublink {
+		padding-inline: 0.8rem;
 	}
 }
 
@@ -422,9 +554,7 @@ $_shade-stops: ();
 
 	// SPEC: the theme's button box (src/scss/_buttons.scss): 52px, full width inside the
 	// gutter, in line with the links.
-	.ucf-site-nav[data-open]
-		.ucf-site-nav__item:last-child
-		.ucf-site-nav__link {
+	.ucf-site-nav[data-open] .ucf-site-nav__item.is-cta > .ucf-site-nav__link {
 		// FIX: the 52px counts the padding, as a button's does; without it the link was 78px.
 		box-sizing: border-box;
 		justify-content: center;
@@ -433,6 +563,30 @@ $_shade-stops: ();
 		min-height: $button-min-height;
 		padding: var(--wp--custom--button-padding-y)
 			var(--wp--custom--button-padding-x);
+	}
+}
+
+// SPEC: Bootstrap's collapsed `.dropdown-menu`: in line under its parent, its links indented.
+@media (max-width: 991.98px) {
+	.ucf-site-nav__submenu {
+		flex: 0 0 100%;
+		// WHY clip: site-navigation.js slides its height open; the links mustn't spill out.
+		// Not `hidden` (docs/architecture.md, Gotchas).
+		overflow: clip;
+	}
+
+	// WHY the space inside the first and last links' rows, not the list's padding: the slide
+	// closes to 0px, which padding would not. The same at both ends, as on a desktop.
+	.ucf-site-nav__subitem:first-child {
+		padding-block-start: 0.5rem;
+	}
+
+	.ucf-site-nav__subitem:last-child {
+		padding-block-end: 0.5rem;
+	}
+
+	.ucf-site-nav[data-open] .ucf-site-nav__sublink {
+		padding: 0.6rem calc(#{$gutter} + 1rem);
 	}
 }
 

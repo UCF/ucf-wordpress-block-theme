@@ -21,6 +21,7 @@ Skim this index; go read the section before you touch the area it covers.
 | JavaScript is one pipeline                              | `src/` → `build/`, generated `.asset.php` dependency lists     |
 | Build and content                                       | What `npm run build` does; why `build/` is committed           |
 | Formatting and linting                                  | Which formatter owns which file type, and why stylelint defers |
+| The site navigation                                     | The header's menu block, and why it is not core's Navigation   |
 | Gotchas that have already bitten                        | The list not to "clean up"                                     |
 | Comments                                                | The tag vocabulary every comment here uses                     |
 | What is not here yet                                    | Tests, patterns, blocks, Athena values                         |

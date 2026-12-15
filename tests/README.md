@@ -78,16 +78,16 @@ on the wrong block type).
 
 ## What each file covers
 
-| File                   | Covers                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `PasteArtifactsTest`   | The substitution table — what is replaced _and_ what must survive                     |
-| `UniversityHeaderTest` | The contract with a host the theme does not control                                   |
-| `BlockStylesTest`      | That `block-styles.php` and `_compositions.scss` still agree                          |
-| `IconsTest`            | That `ucf_theme_icons()` and `assets/icons/` still agree                              |
-| `StructuredDataTest`   | The JSON-LD collector and its escaping                                                |
-| `SetupTest`            | That the Brighter variation's class is the one the stylesheet reads                   |
-| `SiteNavigationTest`   | The site navigation's markup, its menu's links, the ones dropped and the current page |
-| `SiteIconTest`         | That the fallback icon's sizes and files agree, and that a site's own icon wins       |
+| File                   | Covers                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `PasteArtifactsTest`   | The substitution table — what is replaced _and_ what must survive                      |
+| `UniversityHeaderTest` | The contract with a host the theme does not control                                    |
+| `BlockStylesTest`      | That `block-styles.php` and `_compositions.scss` still agree                           |
+| `IconsTest`            | That `ucf_theme_icons()` and `assets/icons/` still agree                               |
+| `StructuredDataTest`   | The JSON-LD collector and its escaping                                                 |
+| `SetupTest`            | That the Brighter variation's class is the one the stylesheet reads                    |
+| `SiteNavigationTest`   | The site navigation's wrapper, its wp_nav_menu() call, and the classes its filters add |
+| `SiteIconTest`         | That the fallback icon's sizes and files agree, and that a site's own icon wins        |
 
 Two of these exist because the failure they guard is **silent**:
 

@@ -59,6 +59,21 @@ Or locally: `npx @wp-playground/cli server --blueprint=blueprint.json`.
     blueprint adds no media.
 -   It signs you in as `admin`, which is Playground's own throwaway account.
 
+## The site menu
+
+The header's links are the menu assigned to **Header Menu** under Appearance → Menus (the
+old UCF themes' `header-menu`, so a site switching themes keeps its menu).
+
+-   **Two levels at most:** links on the bar, and one dropdown under each. Items nested deeper
+    are not shown, and the Menus screen gives no warning.
+-   **A link with a dropdown only opens it.** If that section has its own page, add the page
+    as the first item in its dropdown (for example "Research Overview").
+-   **The gold call to action is opt-in:** give one top-level link the CSS class `is-cta`.
+    The CSS Classes field is hidden until you turn it on under Screen Options.
+
+Why it works this way, and why it is not core's Navigation block:
+[docs/architecture.md § The site navigation](docs/architecture.md#the-site-navigation).
+
 ## Scripts
 
 | Command                | Does                                                         |
@@ -140,4 +155,4 @@ behind.
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+GPL-3.0-or-later. See [LICENSE](LICENSE).

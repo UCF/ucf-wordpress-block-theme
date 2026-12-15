@@ -1,15 +1,19 @@
 {
 	"name": "ucf/ucf-wordpress-block-theme",
-	"description": "A WordPress block theme bringing the UCF Athena Framework to Full Site Editing.",
+	"description": "A WordPress block theme for the University of Central Florida that brings the look, feel, and conventions of the UCF Athena Framework to the WordPress block editor (Full Site Editing).",
 	"type": "wordpress-theme",
-	"license": "GPL-2.0-or-later",
-	"homepage": "https://www.ucf.edu/",
+	"license": "GPL-3.0-or-later",
+	"homepage": "https://github.com/UCF/ucf-wordpress-block-theme",
 	"authors": [
 		{
 			"name": "UCF Web Communications",
 			"homepage": "https://www.ucf.edu/"
 		}
 	],
+	"support": {
+		"issues": "https://github.com/UCF/ucf-wordpress-block-theme/issues",
+		"source": "https://github.com/UCF/ucf-wordpress-block-theme"
+	},
 	"require": {
 		"composer/installers": "~1.0"
 	},
