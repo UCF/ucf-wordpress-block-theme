@@ -263,6 +263,33 @@ corrupts the Sass maps in `_compositions.scss`.
 **`no-console` is off in `tools/`.** Those are command-line scripts whose job is to print, and
 nothing in `tools/` ships.
 
+## The site navigation
+
+The header part places one server-rendered block, `ucf-theme/site-navigation`
+(`includes/site-navigation.php`). It reads the menu at the `header-menu` location; core's
+`wp_nav_menu()` and its walker write the list, and the theme adds only its classes through
+core's menu filters, so a plugin's or a site's menu filters still run. Its look is
+`src/scss/_site-navigation.scss`; its phone menu and dropdowns are
+`src/js/frontend/site-navigation.js`.
+
+-   **Not core's Navigation block. It was tried and set aside.** Choosing its menu saves a copy
+    of the header part in the database, after which a site stops receiving changes to
+    `parts/header.html`. With no menu chosen it picks the newest Navigation menu, never
+    `header-menu`. Its overlay gives way at a fixed 600px. Its colors are block attributes an
+    editor can set (which broke a test site), and its markup cannot move to the component
+    library.
+-   **Two levels (`depth` 2),** as UCF-WordPress-Theme. Deeper items are dropped silently.
+-   **A parent only opens its dropdown,** as Bootstrap's toggle did; the script swaps its link
+    for a button. A section with its own page lists that page first in the dropdown — one
+    control, one action. With the script blocked, the parent is a link to its page.
+-   **The call to action is opt-in,** by the menu item's class `is-cta`. It used to be every
+    menu's last link.
+-   **The phone menu is below 992px** (Bootstrap's lg, as the old themes).
+-   **A11Y: a dropdown or the phone menu closes when focus leaves it** (WCAG 2.4.11, Focus Not
+    Obscured): open, each covers the page. Escape closes the dropdown first, then the menu.
+-   **The shown page has the bar's tab,** in a dropdown too, and its section's parent carries
+    it on the bar (core's `current-menu-parent`).
+
 ## Gotchas that have already bitten
 
 Do not "clean these up".

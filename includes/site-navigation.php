@@ -7,6 +7,18 @@
  * SPEC: Main-Site-Theme's and UCF-WordPress-Theme's header nav (template-parts/nav.php):
  * a filled bar, or a shade over a page that opens with a full-image Hero (src/scss/_site-navigation.scss).
  *
+ * WHY core's wp_nav_menu() and its walker write the list: the menu filters
+ * (`nav_menu_css_class`, `nav_menu_link_attributes`, …) then run, as they do on every other
+ * UCF theme, and core keeps the current page (`aria-current`), each item's target and XFN
+ * `rel`, and address escaping. UPSTREAM: core no longer adds `noopener` to a new-tab link;
+ * browsers apply it to `target="_blank"` themselves. The theme adds only its own classes,
+ * through those same filters. FIX: this block first built the list from
+ * wp_get_nav_menu_items(), and no plugin or site filter could reach it (theme issue #6).
+ *
+ * WHY not core's Navigation block: tried, and set aside. Choosing its menu saves a copy of the
+ * header part, so theme releases stop reaching that site's header; its fallback picks the
+ * newest menu, not `header-menu`; and its markup cannot move to the component library.
+ *
  * @package ucf-wordpress-block-theme
  */
 
@@ -40,69 +52,125 @@ function ucf_theme_register_site_navigation_locations() {
 add_action( 'after_setup_theme', 'ucf_theme_register_site_navigation_locations' );
 
 /**
- * Whether a menu item is the page being shown.
+ * Whether wp_nav_menu() is writing this block's list.
  *
- * WHY only a page or post item: an archive's queried ID is a term's, which can equal a page's.
+ * WHY a flag of our own: wp_nav_menu() passes any extra argument through to its filters, and
+ * a theme location alone would also match a widget or a plugin showing the same menu.
  *
- * @param object $item A menu item, from wp_get_nav_menu_items().
- * @return bool Whether it is current.
+ * @param mixed $args wp_nav_menu()'s arguments, as its filters receive them.
+ * @return bool Whether they are this block's.
  */
-function ucf_theme_site_navigation_is_current( $item ) {
-	return 'post_type' === ( $item->type ?? '' )
-		&& is_singular()
-		&& (int) ( $item->object_id ?? 0 ) === (int) get_queried_object_id();
+function ucf_theme_is_site_navigation_menu( $args ) {
+	return is_object( $args ) && ! empty( $args->ucf_site_nav );
 }
 
 /**
- * The top-level links of the menu at a location, in order.
+ * Add the theme's class to each of the block's menu items: `__item` on the bar,
+ * `__subitem` in a dropdown.
+ *
+ * WHY the call to action is not here: it is the menu's own CSS class, `is-cta`, which core
+ * already writes on the item. An editor sets it on any top-level link under Appearance →
+ * Menus (CSS Classes, in Screen Options), or removes it, and the stylesheet does the rest.
+ *
+ * @param string[] $classes   The item's classes.
+ * @param object   $menu_item The menu item.
+ * @param mixed    $args      wp_nav_menu()'s arguments.
+ * @param int      $depth     0 on the bar, 1 in a dropdown.
+ * @return string[] Its classes.
+ */
+function ucf_theme_site_navigation_item_classes( $classes, $menu_item, $args, $depth = 0 ) {
+	if ( ucf_theme_is_site_navigation_menu( $args ) ) {
+		$classes[] = 0 === (int) $depth ? 'ucf-site-nav__item' : 'ucf-site-nav__subitem';
+	}
+
+	return $classes;
+}
+add_filter( 'nav_menu_css_class', 'ucf_theme_site_navigation_item_classes', 10, 4 );
+
+/**
+ * Add the theme's class to each of the block's menu links, keeping any class a filter gave it:
+ * `__link` on the bar, `__sublink` in a dropdown.
+ *
+ * @param array<string, string> $atts      The link's attributes.
+ * @param object                $menu_item The menu item.
+ * @param mixed                 $args      wp_nav_menu()'s arguments.
+ * @param int                   $depth     0 on the bar, 1 in a dropdown.
+ * @return array<string, string> Its attributes.
+ */
+function ucf_theme_site_navigation_link_attributes( $atts, $menu_item, $args, $depth = 0 ) {
+	if ( ucf_theme_is_site_navigation_menu( $args ) ) {
+		$class         = 0 === (int) $depth ? 'ucf-site-nav__link' : 'ucf-site-nav__sublink';
+		$atts['class'] = trim( ( $atts['class'] ?? '' ) . ' ' . $class );
+	}
+
+	return $atts;
+}
+add_filter( 'nav_menu_link_attributes', 'ucf_theme_site_navigation_link_attributes', 10, 4 );
+
+/**
+ * Add the theme's class to the block's dropdown lists, beside core's `sub-menu`.
+ *
+ * @param string[] $classes The list's classes.
+ * @param mixed    $args    wp_nav_menu()'s arguments.
+ * @return string[] Its classes.
+ */
+function ucf_theme_site_navigation_submenu_classes( $classes, $args ) {
+	if ( ucf_theme_is_site_navigation_menu( $args ) ) {
+		$classes[] = 'ucf-site-nav__submenu';
+	}
+
+	return $classes;
+}
+add_filter( 'nav_menu_submenu_css_class', 'ucf_theme_site_navigation_submenu_classes', 10, 2 );
+
+/**
+ * Give the block's dropdown lists their list role.
+ *
+ * FIX: Safari drops a list's semantics under `list-style: none`, as on the bar's own list.
+ * UPSTREAM: the filter is WordPress 6.3's; before it the dropdown is only a plain `ul`.
+ *
+ * @param array<string, string> $atts The list's attributes.
+ * @param mixed                 $args wp_nav_menu()'s arguments.
+ * @return array<string, string> Its attributes.
+ */
+function ucf_theme_site_navigation_submenu_attributes( $atts, $args ) {
+	if ( ucf_theme_is_site_navigation_menu( $args ) ) {
+		$atts['role'] = 'list';
+	}
+
+	return $atts;
+}
+add_filter( 'nav_menu_submenu_attributes', 'ucf_theme_site_navigation_submenu_attributes', 10, 2 );
+
+/**
+ * The list of the menu at a location, written by core.
+ *
+ * SPEC: UCF-WordPress-Theme's and its child themes' `depth` 2: a dropdown under a top-level
+ * link. Main-Site-Theme shows one level, which a menu with no children still gives.
+ * src/js/frontend/site-navigation.js turns each parent into the dropdown's button.
  *
  * @param string $location A menu location's slug.
- * @return array<int, array{label: string, href: string, current: bool, target: string, rel: string}> Its links.
+ * @param string $id       The list's id, for the button's `aria-controls`.
+ * @return string The list's HTML, or '' with no menu or no items.
  */
-function ucf_theme_site_navigation_links( $location ) {
-	$locations = get_nav_menu_locations();
+function ucf_theme_site_navigation_menu( $location, $id ) {
+	$menu = wp_nav_menu(
+		array(
+			'theme_location' => $location,
+			'container'      => false,
+			'menu_id'        => $id,
+			'menu_class'     => 'ucf-site-nav__list',
+			// FIX: Safari drops the list's semantics under `list-style: none`.
+			'items_wrap'     => '<ul id="%1$s" class="%2$s" role="list">%3$s</ul>',
+			'depth'          => 2,
+			// WHY: with no menu at the location, show none, not core's list of every page.
+			'fallback_cb'    => false,
+			'echo'           => false,
+			'ucf_site_nav'   => true,
+		)
+	);
 
-	if ( empty( $locations[ $location ] ) ) {
-		return array();
-	}
-
-	$links = array();
-
-	foreach ( (array) wp_get_nav_menu_items( $locations[ $location ] ) as $item ) {
-		// SPEC: the old themes' menu shows one level (`depth` 1).
-		if ( 0 === (int) $item->menu_item_parent ) {
-			$links[] = array(
-				'label'   => wp_strip_all_tags( $item->title ),
-				'href'    => (string) $item->url,
-				'current' => ucf_theme_site_navigation_is_current( $item ),
-				// FIX: the menu's "Open link in a new tab" and "Link Relationship (XFN)" were
-				// dropped here, so a new-tab item opened in the same tab.
-				'target'  => (string) ( $item->target ?? '' ),
-				'rel'     => (string) ( $item->xfn ?? '' ),
-			);
-		}
-	}
-
-	return $links;
-}
-
-/**
- * Whether an address can be linked: relative, or http(s), mailto or tel.
- *
- * FIX: a menu's custom link can hold any text; `javascript:` must not reach an href.
- *
- * @param string $href An address.
- * @return bool Whether it is linked.
- */
-function ucf_theme_site_navigation_is_linkable( $href ) {
-	$bare = preg_replace( '/[\x00-\x20]/', '', $href );
-
-	if ( '' === $bare ) {
-		return false;
-	}
-
-	return ! preg_match( '/^([a-z][a-z\d+.-]*):/i', $bare, $scheme )
-		|| (bool) preg_match( '/^(?:https?|mailto|tel)$/i', $scheme[1] );
+	return is_string( $menu ) ? $menu : '';
 }
 
 /**
@@ -111,38 +179,13 @@ function ucf_theme_site_navigation_is_linkable( $href ) {
  * WHY the button is in the HTML, hidden: its text is translated here; the front-end script
  * (src/js/frontend/site-navigation.js) only shows it and wires it up.
  *
- * @param array<int, array{label: string, href: string, current?: bool, target?: string, rel?: string}> $links The links, in order; the last is the call to action.
- * @param array{name: string, url: string}|null                                                         $site  The site's name and home, or null to leave it out.
- * @param string                                                                                        $id    The list's id, for the button's `aria-controls`.
+ * @param string                                $menu The list's HTML, from ucf_theme_site_navigation_menu(), or ''.
+ * @param array{name: string, url: string}|null $site The site's name and home, or null to leave it out.
+ * @param string                                $id   The list's id, for the button's `aria-controls`.
  * @return string The HTML, or '' with nothing to show.
  */
-function ucf_theme_site_navigation_markup( $links, $site, $id ) {
-	$items = '';
-
-	foreach ( $links as $link ) {
-		if ( '' === trim( $link['label'] ) || ! ucf_theme_site_navigation_is_linkable( $link['href'] ) ) {
-			continue;
-		}
-
-		$target = trim( $link['target'] ?? '' );
-		$rel    = trim( $link['rel'] ?? '' );
-
-		// UPSTREAM: core's menu walker (Walker_Nav_Menu) adds `noopener` to a new-tab item with
-		// no relationship of its own; matched so a menu reads the same under either.
-		if ( '_blank' === $target && '' === $rel ) {
-			$rel = 'noopener';
-		}
-
-		// A11Y: `aria-current` names the page being shown; the stylesheet gives it its tab.
-		$items .= '<li class="ucf-site-nav__item"><a class="ucf-site-nav__link" href="'
-			. esc_url( $link['href'] ) . '"'
-			. ( '' === $target ? '' : ' target="' . esc_attr( $target ) . '"' )
-			. ( '' === $rel ? '' : ' rel="' . esc_attr( $rel ) . '"' )
-			. ( empty( $link['current'] ) ? '' : ' aria-current="page"' ) . '>'
-			. esc_html( $link['label'] ) . '</a></li>';
-	}
-
-	if ( '' === $items && null === $site ) {
+function ucf_theme_site_navigation_markup( $menu, $site, $id ) {
+	if ( '' === $menu && null === $site ) {
 		return '';
 	}
 
@@ -153,14 +196,13 @@ function ucf_theme_site_navigation_markup( $links, $site, $id ) {
 			. esc_html( $site['name'] ) . '</a>';
 	}
 
-	if ( '' !== $items ) {
+	if ( '' !== $menu ) {
 		// SPEC: Athena's `.navbar-toggler`: its text, then the bars.
 		$html .= '<button class="ucf-site-nav__toggle" type="button" aria-controls="' . esc_attr( $id )
 			. '" aria-expanded="false" hidden><span class="ucf-site-nav__toggle-text">'
 			. esc_html__( 'Navigation', 'ucf-wordpress-block-theme' )
 			. '</span><span class="ucf-site-nav__toggle-icon" aria-hidden="true"></span></button>'
-			// FIX: Safari drops the list's semantics under `list-style: none`.
-			. '<ul class="ucf-site-nav__list" id="' . esc_attr( $id ) . '" role="list">' . $items . '</ul>';
+			. $menu;
 	}
 
 	return $html . '</nav>';
@@ -179,11 +221,12 @@ function ucf_theme_render_site_navigation( $attributes ) {
 			'name' => get_bloginfo( 'name' ),
 			'url'  => home_url( '/' ),
 		);
+	$id   = wp_unique_id( 'ucf-site-nav-' );
 
 	return ucf_theme_site_navigation_markup(
-		ucf_theme_site_navigation_links( $attributes['location'] ?? 'header-menu' ),
+		ucf_theme_site_navigation_menu( $attributes['location'] ?? 'header-menu', $id ),
 		$site,
-		wp_unique_id( 'ucf-site-nav-' )
+		$id
 	);
 }
 
