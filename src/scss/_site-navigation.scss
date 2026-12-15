@@ -292,7 +292,6 @@ $_shade-stops: ();
 .ucf-site-nav[data-open] {
 	.ucf-site-nav__item:not(
 			.is-cta,
-			.current-menu-item,
 			.current-menu-parent,
 			.current-menu-ancestor
 		)
@@ -309,15 +308,9 @@ $_shade-stops: ();
 // on hover too. The call to action below keeps its gold.
 // A11Y: that tint on black, at 93%: over a white image, 30% white alone left the label 3.33:1.
 // WHY its parent too (core's `current-menu-parent`, or `-ancestor`): with the shown page
-// inside a dropdown, the bar still says which section you are in. WHY `current-menu-item`:
-// a parent whose own page is shown loses `aria-current` when it becomes a button
-// (src/js/frontend/site-navigation.js).
+// inside a dropdown, the bar still says which section you are in.
 .ucf-site-nav__link[aria-current="page"],
-.ucf-site-nav__item:is(
-		.current-menu-item,
-		.current-menu-parent,
-		.current-menu-ancestor
-	)
+.ucf-site-nav__item:is(.current-menu-parent, .current-menu-ancestor)
 	> .ucf-site-nav__link {
 	background-color: color-mix(
 		in srgb,

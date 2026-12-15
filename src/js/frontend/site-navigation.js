@@ -11,9 +11,9 @@ const PHONE = window.matchMedia( '(max-width: 991.98px)' );
 const MOTION = window.matchMedia( '(prefers-reduced-motion: no-preference)' );
 
 // The attributes a parent link loses when it becomes its dropdown's button: what a link
-// means and a button can't. WHY `aria-current` too: on a button it would call the toggle
-// the current page; the item's `current-menu-item` class keeps its tab instead.
-// WHY `role`: a button's own role must stand.
+// means and a button can't. WHY `role`: a button's own role must stand.
+// A11Y: `aria-current` stays. A parent whose own page is shown keeps its tab, so a screen
+// reader must hear "current page" too, and `aria-current` is valid on any element (PR review).
 const LINK_ONLY = new Set( [
 	'href',
 	'target',
@@ -24,7 +24,6 @@ const LINK_ONLY = new Set( [
 	'referrerpolicy',
 	'type',
 	'role',
-	'aria-current',
 ] );
 
 /**
